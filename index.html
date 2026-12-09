@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Радик и Аиша</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, quiet, festive — a winter invitation with Islamic restraint
+   IDEA: a sealed paper envelope that opens onto a mihrab-arched card
+   PICTURE: the envelope with an eight-pointed-star seal, then the arch card with girih lattice
+   COLOUR and TYPE: frost white-blue ground, deep winter teal ink, muted gold seal; Cormorant Garamond + Manrope, Amiri for Arabic
+   LAYOUT: one centred column, arch card first, then verse, countdown, place, reply form */
+:root{color-scheme:light dark;
+--bg:light-dark(#e8eff2,#0d2125);--paper:light-dark(#f8fbfc,#15323a);--paper2:light-dark(#edf3f5,#1b3c44);
+--ink:light-dark(#12343b,#e5eef0);--soft:light-dark(#4b6a70,#a9c0c4);--line:light-dark(#b9cbd0,#2f5560);
+--gold:light-dark(#a8874c,#d3b77c);--gold2:light-dark(#8a6c37,#b8995c);--teal:light-dark(#2f6b6a,#7fb7b3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+body.locked{overflow:hidden;height:100vh}
+.serif{font-family:"Cormorant Garamond",Georgia,serif}
+.ar{font-family:Amiri,serif;direction:rtl}
+.band{padding:clamp(36px,6vw,72px) max(5vw,16px);text-align:center;position:relative;z-index:1}
+.wrap{max-width:560px;margin:0 auto}
+h2{font:600 clamp(30px,6vw,40px)/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 14px;text-wrap:balance}
+p{margin:0 0 12px}
+.muted{color:var(--soft)}
+/* snow */
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:light-dark(#fff,#cfe2e6);opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+/* language */
+.lang{position:fixed;top:12px;right:12px;z-index:30;display:flex;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:3px}
+.lang button{font:600 14px Manrope,sans-serif;border:0;background:none;color:var(--soft);min-width:44px;height:36px;border-radius:18px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* envelope */
+.env{position:fixed;inset:0;z-index:20;cursor:pointer;display:grid;place-items:center;align-content:center;gap:28px;background:var(--bg);transition:opacity .7s ease 2.3s}
+.env.open{opacity:0;pointer-events:none}
+.env-box{position:relative;width:min(86vw,380px);aspect-ratio:16/11;perspective:900px}
+.env-back,.env-front,.env-letter,.env-flap{position:absolute;inset:0}
+.env-back{background:var(--paper2);border-radius:6px;box-shadow:0 18px 40px -18px rgba(10,40,48,.45)}
+.env-letter{inset:8% 6% 4%;z-index:2;background:var(--paper);border:1px solid var(--gold);border-radius:4px;display:grid;place-items:center;align-content:center;gap:4px;box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6px var(--line)}
+.env-letter span{font:500 italic clamp(22px,6vw,28px) "Cormorant Garamond",serif;color:var(--ink)}
+.env-letter svg{width:16px;height:16px;color:var(--gold)}
+.env.open .env-letter{animation:rise 1.6s cubic-bezier(.5,0,.3,1) .8s forwards}
+@keyframes rise{0%{transform:translateY(0);z-index:2}50%{transform:translateY(-82%);z-index:2}51%{transform:translateY(-82%);z-index:6}100%{transform:translateY(-12%) scale(1.22);z-index:6}}
+.env.open .env-back,.env.open .env-front{opacity:0;transform:translateY(24%);transition:opacity .6s ease 1.6s,transform .6s ease 1.6s}
+.env.open .hint{opacity:0;transition:opacity .3s}
+.env-front{width:100%;height:100%;z-index:3}
+.env-front .p{fill:var(--paper)}.env-front .s{fill:var(--paper2)}.env-front path{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.env-flap{height:58%;transform-origin:top;transition:transform .6s ease,z-index 0s .3s;z-index:4}
+.env-flap svg{width:100%;height:100%;display:block}
+.env-flap path{fill:var(--paper2);stroke:var(--line);vector-effect:non-scaling-stroke}
+.env.open .env-flap{transform:rotateX(180deg);z-index:0;opacity:0;transition:transform .6s ease .3s,z-index 0s .6s,opacity .6s ease 1.6s}
+.seal{position:absolute;left:50%;top:52%;width:84px;height:84px;margin:-42px 0 0 -42px;border:0;padding:0;border-radius:50%;cursor:pointer;z-index:5;background:radial-gradient(circle at 35% 30%,#d9bd85,var(--gold) 55%,var(--gold2));box-shadow:0 6px 14px -4px rgba(60,40,10,.5),inset 0 0 0 5px rgba(255,255,255,.12);transition:transform .4s,opacity .4s}
+.seal:hover{transform:scale(1.05)}
+.env:not(.open) .seal{animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 6px 14px -4px rgba(60,40,10,.5),0 0 0 0 rgba(168,135,76,.45)}50%{box-shadow:0 6px 14px -4px rgba(60,40,10,.5),0 0 0 14px rgba(168,135,76,0)}}
+.seal svg{width:58%;height:58%}
+.env.open .seal{animation:crack .55s ease forwards}
+@keyframes crack{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(.4) rotate(25deg);opacity:0}}
+.hint{font:500 italic 20px "Cormorant Garamond",serif;color:var(--soft);margin:0}
+/* arch card */
+.hero{padding-top:120px}
+.arch{position:relative;isolation:isolate;max-width:420px;margin:0 auto;padding:96px 50px 60px;min-height:600px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.arch>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
+.arch .band-f{fill:var(--paper2)}.arch .fill{fill:var(--paper)}.arch .lat{fill:url(#girih)}
+.arch .draw{fill:none;stroke:var(--gold);stroke-width:1.4;stroke-dasharray:var(--L);stroke-dashoffset:var(--L)}
+.arch .thin{fill:none;stroke:var(--line);stroke-width:1}
+.arch .st{color:var(--gold);opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.2)}
+body.drawn .arch .draw{stroke-dashoffset:0;transition:stroke-dashoffset 2.6s ease-in-out}
+body.drawn .arch .st{opacity:1;transform:none;transition:opacity .5s ease calc(var(--i)*22ms),transform .5s ease calc(var(--i)*22ms)}
+body.drawn .arch .st.tw{animation:tw 3.2s ease-in-out infinite;animation-delay:calc(3.5s + var(--r))}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.25}}
+.arch-in{opacity:0;transition:opacity 1s ease .9s}
+body.drawn .arch-in{opacity:1}
+/* lanterns */
+.lan{position:absolute;top:-120px;width:34px;transform-origin:50% 0;animation:sway 4.6s ease-in-out infinite alternate;z-index:2}
+.lan .ch{display:block;width:1px;height:var(--h);margin:0 auto;background:var(--gold)}
+.lan svg{display:block;width:34px;height:60px;overflow:visible}
+.lan .glow{position:absolute;left:50%;bottom:6px;width:70px;height:70px;margin-left:-35px;border-radius:50%;background:radial-gradient(circle,rgba(255,206,120,.55),rgba(255,206,120,0) 65%);animation:flick 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes sway{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+@keyframes flick{0%,100%{opacity:.85}45%{opacity:.5}70%{opacity:1}}
+/* reveal */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+.bism{font-size:clamp(24px,6.5vw,30px);color:var(--teal);margin:0 0 18px;line-height:1.4}
+.names{font:500 clamp(44px,12vw,58px)/1.02 "Cormorant Garamond",serif;margin:6px 0 14px;text-wrap:balance}
+.names em{display:block;font-size:.55em;color:var(--gold);margin:4px 0}
+.date{font:600 clamp(22px,5.5vw,26px)/1.2 "Cormorant Garamond",serif;margin:4px 0 2px}
+.star-rule{display:flex;align-items:center;gap:12px;margin:18px auto;width:70%;color:var(--gold)}
+.star-rule::before,.star-rule::after{content:"";flex:1;height:1px;background:var(--line)}
+.star-rule svg{width:18px;height:18px;flex:none}
+/* verse */
+.verse .ar{font-size:clamp(22px,5.5vw,27px);line-height:1.9;color:var(--teal);margin:0 0 14px}
+.verse blockquote{margin:0;font:500 italic clamp(19px,4.6vw,22px)/1.45 "Cormorant Garamond",serif}
+.verse cite{display:block;margin-top:10px;font:400 14px Manrope,sans-serif;font-style:normal;color:var(--soft)}
+/* countdown */
+.cd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:440px;margin:18px auto 0}
+.cd div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 4px 10px}
+.cd b{display:block;font:600 clamp(30px,8vw,40px)/1 "Cormorant Garamond",serif;font-variant-numeric:tabular-nums}
+.cd span{font-size:13px;color:var(--soft)}
+/* place */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:26px 22px;max-width:440px;margin:0 auto}
+.big-time{font:600 clamp(40px,10vw,52px)/1 "Cormorant Garamond",serif;white-space:nowrap;margin:4px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:24px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font:600 15px Manrope,sans-serif;text-decoration:none;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink)}
+/* form */
+form{max-width:440px;margin:18px auto 0;text-align:left;display:grid;gap:16px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+input[type=text],select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:88px;resize:vertical}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;padding:0;margin:0}
+.choice legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+.choice label{display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer;font-weight:600;text-align:center;padding:4px 8px}
+.choice label{position:relative}.choice input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.choice input:checked+span{color:var(--paper)}
+.choice label:has(input:checked){background:var(--teal);border-color:var(--teal)}
+.choice label:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.err{color:#b4442f;font-size:14px;margin:-6px 0 0;min-height:1px}
+.out{max-width:440px;margin:20px auto 0;display:none;text-align:left}
+.out.show{display:block}
+.out pre{white-space:pre-wrap;font:15px/1.5 Manrope,sans-serif;background:var(--paper2);border-radius:10px;padding:14px;margin:8px 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+footer{padding-bottom:56px}
+footer .names{font-size:clamp(34px,9vw,44px)}
+@media (prefers-reduced-motion:reduce){.snow{display:none}.env,.env *,.arch *,.reveal{transition:none!important;animation:none!important}.reveal,.arch-in{opacity:1;transform:none}.arch .draw{stroke-dashoffset:0}.arch .st{opacity:1;transform:none}.lan,.lan .glow{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body class="locked">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="star8" viewBox="0 0 40 40"><path d="M20 4 L31.3 8.7 L36 20 L31.3 31.3 L20 36 L8.7 31.3 L4 20 L8.7 8.7 Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 2 L26 14 L38 20 L26 26 L20 38 L14 26 L2 20 L14 14 Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="20" r="4" fill="currentColor"/></symbol>
+    <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c9"/><stop offset=".6" stop-color="#f3c46e"/><stop offset="1" stop-color="#d9963c"/></linearGradient>
+    <symbol id="lantern" viewBox="0 0 34 60">
+      <circle cx="17" cy="2" r="2" fill="none" stroke="#b8995c" stroke-width="1.2"/>
+      <path d="M11 9 L23 9 L20 3.5 L14 3.5 Z" fill="#b8995c"/>
+      <path d="M9 10 L25 10 L30 27 L25 45 L9 45 L4 27 Z" fill="url(#lg)" stroke="#a8874c" stroke-width="1.2"/>
+      <path d="M14 10 L12.5 27 L14 45 M20 10 L21.5 27 L20 45 M4 27 H30" fill="none" stroke="#a8874c" stroke-width="1"/>
+      <path d="M17 18 L19 25 L17 32 L15 25 Z" fill="#fff8e6" opacity=".9"/>
+      <path d="M11 45 L23 45 L20 51 L14 51 Z" fill="#b8995c"/>
+      <path d="M17 51 V57" stroke="#b8995c" stroke-width="1.2"/><circle cx="17" cy="58" r="1.6" fill="#b8995c"/>
+    </symbol>
+    <pattern id="girih" width="44" height="44" patternUnits="userSpaceOnUse">
+      <g fill="none" style="stroke:var(--line)" stroke-width="1" opacity=".55">
+        <path d="M22 8 L32 12 L36 22 L32 32 L22 36 L12 32 L8 22 L12 12 Z"/>
+        <path d="M22 6 L27 17 L38 22 L27 27 L22 38 L17 27 L6 22 L17 17 Z"/>
+        <path d="M0 0 L8 8 M44 0 L36 8 M0 44 L8 36 M44 44 L36 36"/>
+      </g>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<div class="lang" role="group" aria-label="Язык / Dil">
+  <button type="button" data-l="ru" aria-pressed="true">RU</button>
+  <button type="button" data-l="tr" aria-pressed="false">TR</button>
+</div>
+
+<div class="env" id="env">
+  <div class="env-box">
+    <div class="env-back"></div>
+    <div class="env-letter"><svg><use href="#star8"/></svg><span data-i="envNames">Радик &amp; Аиша</span><svg><use href="#star8"/></svg></div>
+    <svg class="env-front" viewBox="0 0 320 220" preserveAspectRatio="none" aria-hidden="true">
+      <path class="s" d="M0 0 L150 118 L0 220 Z"/><path class="s" d="M320 0 L170 118 L320 220 Z"/>
+      <path class="p" d="M0 220 L160 104 L320 220 Z"/>
+    </svg>
+    <div class="env-flap"><svg viewBox="0 0 320 128" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H320 L160 126 Z"/></svg></div>
+    <button class="seal" id="seal" type="button" aria-label="Открыть приглашение" style="color:#6f5527"><svg><use href="#star8"/></svg></button>
+  </div>
+  <p class="hint" data-i="hint">Нажмите на печать</p>
+</div>
+
+<main>
+  <section class="band hero">
+    <div class="arch">
+      <svg id="archSvg" aria-hidden="true"></svg>
+      <div class="lan" style="left:-6px;--h:64px" aria-hidden="true"><span class="ch"></span><span class="glow"></span><svg><use href="#lantern"/></svg></div>
+      <div class="lan" style="right:-6px;--h:96px;animation-delay:-2.1s" aria-hidden="true"><span class="ch"></span><span class="glow"></span><svg><use href="#lantern"/></svg></div>
+      <p class="bism ar arch-in" lang="ar">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+      <p class="muted serif arch-in" style="font-size:20px;font-style:italic;margin:0" data-i="invites">Приглашаем вас на нашу свадьбу</p>
+      <h1 class="names arch-in"><span data-i="groom">Радик</span><em>&amp;</em><span data-i="bride">Аиша</span></h1>
+      <p class="date arch-in" data-i="date">31 января 2027, воскресенье</p>
+      <p class="muted arch-in" data-i="cityTime">Стамбул · 17:00</p>
+    </div>
+  </section>
+
+  <section class="band reveal" style="padding-top:8px">
+    <div class="wrap">
+      <p class="serif" style="font-size:clamp(20px,4.8vw,23px);line-height:1.5" data-i="welcome">Дорогие родные и друзья! По воле Всевышнего мы создаём семью и будем счастливы разделить с вами радость этого дня.</p>
+      <div class="star-rule"><svg><use href="#star8"/></svg></div>
+    </div>
+  </section>
+
+  <section class="band verse reveal" style="padding-top:0">
+    <div class="wrap">
+      <p class="ar" lang="ar">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p>
+      <blockquote data-i="verse">«Среди Его знамений — то, что Он сотворил для вас супругов из вас самих, чтобы вы обретали в них покой, и установил между вами любовь и милосердие».</blockquote>
+      <cite data-i="verseRef">Коран, сура «Ар-Рум», 30:21 · смысловой перевод</cite>
+    </div>
+  </section>
+
+  <section class="band reveal">
+    <div class="wrap">
+      <h2 data-i="cdTitle">До нашего дня осталось</h2>
+      <div class="cd" id="cd" aria-live="off">
+        <div><b id="cdD">–</b><span data-i="d">дней</span></div>
+        <div><b id="cdH">–</b><span data-i="h">часов</span></div>
+        <div><b id="cdM">–</b><span data-i="m">минут</span></div>
+        <div><b id="cdS">–</b><span data-i="s">секунд</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band reveal">
+    <div class="card">
+      <h2 data-i="placeTitle">Где и когда</h2>
+      <p class="muted" data-i="dateShort">31 января 2027</p>
+      <div class="big-time">17:00</div>
+      <p class="serif" style="font-size:26px;font-weight:600;line-height:1.15;margin:6px 0 2px">Victoria Palace</p>
+      <p class="muted" style="margin-bottom:10px" data-i="venueKind">Свадебный зал</p>
+      <p style="margin-bottom:4px">Anadolu Cd. No:35, Park Teras AVM<br>Büyükşehir, 34520 Beylikdüzü / İstanbul</p>
+      <p class="muted" style="font-size:14px" data-i="addrNote">Адрес на турецком — удобно показать таксисту.</p>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <a class="btn" href="https://maps.app.goo.gl/SiJfwMxjG3LoVBzw6" target="_blank" rel="noopener" data-i="gmaps">Google Карты</a>
+        <a class="btn" href="https://yandex.ru/maps/?pt=28.6382023,41.0028273&amp;z=16&amp;l=map" target="_blank" rel="noopener" data-i="ymaps">Яндекс Карты</a>
+        <a class="btn ghost" id="cal" href="#" target="_blank" rel="noopener" data-i="calBtn">Добавить в календарь</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band reveal" id="rsvp">
+    <div class="wrap">
+      <h2 data-i="rsvpTitle">Вы придёте?</h2>
+      <p class="muted" data-i="rsvpSub">Пожалуйста, ответьте до 31 декабря.</p>
+      <form id="form" novalidate>
+        <label class="f"><span data-i="fName">Имя и фамилия</span><input type="text" id="fName" autocomplete="name" required></label>
+        <fieldset class="choice">
+          <legend data-i="fAttend">Сможете прийти?</legend>
+          <label><input type="radio" name="att" value="yes"><span data-i="yes">Да, приду</span></label>
+          <label><input type="radio" name="att" value="no"><span data-i="no">Не смогу</span></label>
+        </fieldset>
+        <label class="f" id="cntWrap"><span data-i="fCount">Сколько вас будет, включая вас</span>
+          <select id="fCount"></select></label>
+        <label class="f"><span data-i="fNote">Пожелание или вопрос (необязательно)</span><textarea id="fNote"></textarea></label>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn" type="submit" data-i="submit">Подготовить ответ</button>
+      </form>
+      <div class="out" id="out" aria-live="polite">
+        <p style="font-weight:600;margin:0" data-i="ready">Ответ готов — отправьте его Радику и Аише:</p>
+        <pre id="msg"></pre>
+        <div class="row">
+          <a class="btn" id="wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn" id="tg" href="#" target="_blank" rel="noopener">Telegram</a>
+          <button class="btn ghost" type="button" id="copy" data-i="copy">Скопировать</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="band reveal">
+    <div class="star-rule"><svg><use href="#star8"/></svg></div>
+    <p class="serif muted" style="font-size:21px;font-style:italic;margin:0" data-i="wait">Ждём вас с любовью</p>
+    <p class="names"><span data-i="groom">Радик</span> <em style="display:inline;font-size:.6em">&amp;</em> <span data-i="bride">Аиша</span></p>
+  </footer>
+</main>
+
+<script>
+{
+const PHONE = "79991638736", TG = "abisjhka";
+const T = {
+ru:{envNames:"Радик & Аиша",hint:"Нажмите на печать",invites:"Приглашаем вас на нашу свадьбу",groom:"Радик",bride:"Аиша",date:"31 января 2027, воскресенье",cityTime:"Стамбул · 17:00",
+welcome:"Дорогие родные и друзья! По воле Всевышнего мы создаём семью и будем счастливы разделить с вами радость этого дня.",
+verse:"«Среди Его знамений — то, что Он сотворил для вас супругов из вас самих, чтобы вы обретали в них покой, и установил между вами любовь и милосердие».",
+verseRef:"Коран, сура «Ар-Рум», 30:21 · смысловой перевод",cdTitle:"До нашего дня осталось",d:"дней",h:"часов",m:"минут",s:"секунд",
+placeTitle:"Где и когда",dateShort:"31 января 2027",city:"Стамбул",venueKind:"Свадебный зал",addrNote:"Адрес на турецком — удобно показать таксисту.",gmaps:"Google Карты",ymaps:"Яндекс Карты",calBtn:"Добавить в календарь",
+rsvpTitle:"Вы придёте?",rsvpSub:"Пожалуйста, ответьте до 31 декабря.",fName:"Имя и фамилия",fAttend:"Сможете прийти?",yes:"Да, приду",no:"Не смогу",
+fCount:"Сколько вас будет, включая вас",fNote:"Пожелание или вопрос (необязательно)",submit:"Подготовить ответ",ready:"Ответ готов — нажмите, чтобы отправить:",
+copy:"Скопировать",copied:"Скопировано",errName:"Напишите, пожалуйста, ваше имя.",errAtt:"Выберите, сможете ли вы прийти.",wait:"Ждём вас с любовью",sealLabel:"Открыть приглашение",
+msgHead:"Ассаляму алейкум! Ответ на приглашение на свадьбу Радика и Аиши (31.01.2027):",msgName:"Имя",msgYes:"Приду",msgNo:"К сожалению, не смогу прийти",msgCount:"Нас будет",msgNote:"Пожелание",people:"чел.",
+calText:"Свадьба Радика и Аиши",calDetails:"Банкет, начало в 17:00. Victoria Palace, Бейликдюзю, Стамбул."},
+tr:{envNames:"Radik & Aişe",hint:"Açmak için mühre dokunun",invites:"Düğünümüze davetlisiniz",groom:"Radik",bride:"Aişe",date:"31 Ocak 2027, Pazar",cityTime:"İstanbul · 17:00",
+welcome:"Sevgili ailemiz ve dostlarımız! Allah'ın izniyle bir yuva kuruyoruz ve bu mutlu günümüzü sizinle paylaşmaktan büyük sevinç duyacağız.",
+verse:"“O'nun ayetlerinden biri de, kendileriyle huzur bulasınız diye size kendi içinizden eşler yaratması ve aranıza sevgi ve merhamet koymasıdır.”",
+verseRef:"Kur'an-ı Kerim, Rum Suresi 30:21 · meal",cdTitle:"Büyük güne kalan süre",d:"gün",h:"saat",m:"dakika",s:"saniye",
+placeTitle:"Nerede ve ne zaman",dateShort:"31 Ocak 2027",city:"İstanbul",venueKind:"Düğün Davet ve Balo Salonu",addrNote:"Taksiye gösterebileceğiniz açık adres.",gmaps:"Google Haritalar",ymaps:"Yandex Haritalar",calBtn:"Takvime ekle",
+rsvpTitle:"Katılacak mısınız?",rsvpSub:"Lütfen 31 Aralık'a kadar yanıt verin.",fName:"Adınız ve soyadınız",fAttend:"Gelebilecek misiniz?",yes:"Evet, geleceğim",no:"Gelemeyeceğim",
+fCount:"Sizinle birlikte kaç kişi olacaksınız",fNote:"Dileğiniz veya sorunuz (isteğe bağlı)",submit:"Yanıtı hazırla",ready:"Yanıtınız hazır — göndermek için dokunun:",
+copy:"Kopyala",copied:"Kopyalandı",errName:"Lütfen adınızı yazın.",errAtt:"Lütfen gelip gelemeyeceğinizi seçin.",wait:"Sevgiyle bekliyoruz",sealLabel:"Daveti aç",
+msgHead:"Esselamü aleyküm! Radik ve Aişe'nin düğün davetine yanıtım (31.01.2027):",msgName:"İsim",msgYes:"Geleceğim",msgNo:"Maalesef gelemeyeceğim",msgCount:"Kişi sayısı",msgNote:"Not",people:"kişi",
+calText:"Radik ve Aişe'nin düğünü",calDetails:"Düğün yemeği, başlangıç 17:00. Victoria Palace, Beylikdüzü, İstanbul."}
+};
+let lang = "ru";
+try{ const s = localStorage.getItem("inv-lang"); if(s==="ru"||s==="tr") lang=s; else if((navigator.language||"").toLowerCase().startsWith("tr")) lang="tr"; }catch(e){}
+
+const $ = id => document.getElementById(id);
+const cnt = $("fCount");
+cnt.innerHTML = Array.from({length:8},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join("");
+
+function calUrl(){
+  const t=T[lang];
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE"
+   +"&text="+encodeURIComponent(t.calText)
+   +"&dates=20270131T140000Z/20270131T190000Z&ctz=Europe/Istanbul"
+   +"&details="+encodeURIComponent(t.calDetails)
+   +"&location="+encodeURIComponent("Victoria Palace, Anadolu Cd. No:35, Park Teras AVM, Büyükşehir, 34520 Beylikdüzü/İstanbul");
+}
+function apply(){
+  const t=T[lang];
+  document.documentElement.lang=lang;
+  document.title = lang==="ru" ? "Радик и Аиша" : "Radik ve Aişe";
+  document.querySelectorAll("[data-i]").forEach(el=>{ const v=t[el.dataset.i]; if(v!=null) el.textContent=v; });
+  document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.l===lang));
+  $("seal").setAttribute("aria-label", t.sealLabel);
+  $("cal").href = calUrl();
+  $("err").textContent="";
+  if($("out").classList.contains("show")) build();
+}
+document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>{
+  lang=b.dataset.l; try{localStorage.setItem("inv-lang",lang)}catch(e){} apply();
+}));
+
+// envelope
+const env=$("env");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let opened=false;
+function openEnv(){
+  if(opened) return; opened=true;
+  env.classList.add("open");
+  setTimeout(()=>document.body.classList.add("drawn"), reduce?0:2400);
+  setTimeout(()=>{ document.body.classList.remove("locked"); env.style.display="none"; startReveal(); }, reduce?50:3050);
+}
+env.addEventListener("click",e=>{ if(!e.target.closest(".lang")) openEnv(); });
+
+// arch with star border, drawn in real pixels
+const NS="http://www.w3.org/2000/svg", svg=$("archSvg");
+function A(x0,y0,x1,y1){
+  const w=x1-x0, s=y0+0.57*w, m=x0+w/2, r=v=>v.toFixed(1);
+  return `M${r(x0)} ${r(y1)}V${r(s)}C${r(x0)} ${r(y0+0.3*w)} ${r(x0+0.28*w)} ${r(y0+0.12*w)} ${r(m)} ${r(y0)}C${r(x1-0.28*w)} ${r(y0+0.12*w)} ${r(x1)} ${r(y0+0.3*w)} ${r(x1)} ${r(s)}V${r(y1)}Z`;
+}
+function drawArch(){
+  const W=svg.clientWidth, H=svg.clientHeight; if(!W||!H) return;
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.innerHTML=`<path class="band-f" d="${A(2,2,W-2,H-2)}"/>`+
+    `<path class="fill" d="${A(30,30,W-30,H-30)}"/><path class="lat" d="${A(30,30,W-30,H-30)}"/>`+
+    `<path class="draw" d="${A(2,2,W-2,H-2)}"/><path class="draw" d="${A(30,30,W-30,H-30)}"/>`+
+    `<path class="thin" d="${A(38,38,W-38,H-38)}"/><path id="mid" d="${A(16,16,W-16,H-16)}" fill="none"/>`;
+  svg.querySelectorAll(".draw").forEach(p=>p.style.setProperty("--L",Math.ceil(p.getTotalLength())));
+  const mid=svg.querySelector("#mid"), L=mid.getTotalLength(), n=Math.floor(L/23), sz=15;
+  let st="";
+  for(let i=0;i<n;i++){
+    const pt=mid.getPointAtLength(i*L/n);
+    st+=`<use href="#star8" class="st${i%3===0?" tw":""}" x="${(pt.x-sz/2).toFixed(1)}" y="${(pt.y-sz/2).toFixed(1)}" width="${sz}" height="${sz}" style="--i:${i};--r:${(Math.random()*3).toFixed(2)}s"/>`;
+  }
+  svg.insertAdjacentHTML("beforeend",st);
+}
+const archRO=new ResizeObserver(drawArch); archRO.observe(svg);
+
+// sections fade in on scroll
+function startReveal(){
+  const els=document.querySelectorAll(".reveal");
+  if(reduce||!("IntersectionObserver" in window)){ els.forEach(e=>e.classList.add("in")); return; }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }),{threshold:.12});
+  els.forEach(e=>io.observe(e));
+}
+
+// snow
+const sn=$("snow");
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  let h="";
+  for(let i=0;i<34;i++){
+    const sz=(2+Math.random()*4).toFixed(1), l=(Math.random()*100).toFixed(1), d=(9+Math.random()*12).toFixed(1), del=(-Math.random()*20).toFixed(1), dx=(Math.random()*60-30).toFixed(0);
+    h+=`<i style="left:${l}%;width:${sz}px;height:${sz}px;animation-duration:${d}s;animation-delay:${del}s;--dx:${dx}px"></i>`;
+  }
+  sn.innerHTML=h;
+}
+
+// countdown — 31.01.2027 17:00 Istanbul (UTC+3)
+const target=Date.UTC(2027,0,31,14,0,0);
+const pad=n=>String(n).padStart(2,"0");
+function tick(){
+  let s=Math.max(0,Math.floor((target-Date.now())/1000));
+  const d=Math.floor(s/86400); s%=86400;
+  $("cdD").textContent=d; $("cdH").textContent=pad(Math.floor(s/3600)); $("cdM").textContent=pad(Math.floor(s%3600/60)); $("cdS").textContent=pad(s%60);
+}
+tick(); setInterval(tick,1000);
+
+// reply form
+const form=$("form");
+const att=()=>{const r=form.querySelector("input[name=att]:checked");return r?r.value:""};
+form.addEventListener("change",()=>{ $("cntWrap").style.display = att()==="no" ? "none" : ""; });
+let text="";
+function build(){
+  const t=T[lang], a=att(), name=$("fName").value.trim(), note=$("fNote").value.trim();
+  const lines=[t.msgHead, t.msgName+": "+name, a==="yes" ? t.msgYes+". "+t.msgCount+": "+cnt.value+" "+t.people : t.msgNo];
+  if(note) lines.push(t.msgNote+": "+note);
+  text=lines.join("\n");
+  $("msg").textContent=text;
+  $("wa").href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(text);
+  $("tg").href="https://t.me/"+TG+"?text="+encodeURIComponent(text);
+  $("copy").textContent=t.copy;
+}
+form.addEventListener("submit",e=>{
+  e.preventDefault();
+  const t=T[lang];
+  if(!$("fName").value.trim()){ $("err").textContent=t.errName; $("fName").focus(); return; }
+  if(!att()){ $("err").textContent=t.errAtt; return; }
+  $("err").textContent="";
+  build();
+  $("out").classList.add("show");
+  $("out").scrollIntoView({block:"nearest"});
+});
+$("tg").addEventListener("click",()=>{ try{ navigator.clipboard.writeText(text).catch(()=>{}); }catch(e){} });
+$("copy").addEventListener("click",async()=>{
+  try{ await navigator.clipboard.writeText(text); $("copy").textContent=T[lang].copied; }
+  catch(e){ const r=document.createRange(); r.selectNodeContents($("msg")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }
+});
+
+apply();
+}
+</script>
+</body>
+</html>
